@@ -6,7 +6,7 @@ const config = {
   title: 'Physical AI & Humanoid Robotics',
   tagline: 'A spec-driven course on AI-powered robotics',
   favicon: 'img/favicon.ico',
-  url: 'https://hackathonbookss.vercel.app/',
+  url: 'https://hackathonbookss.vercel.app',
   baseUrl: '/',
   organizationName: 'your-org',
   projectName: 'book',
