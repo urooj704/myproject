@@ -1,0 +1,41 @@
+/* Custom CSS for Physical AI & Humanoid Robotics Course */
+/* Minimal styling per UI constitution: clarity, content-first, no decoration */
+
+/* Academic color palette - neutral slate, single accent */
+:root {
+  --ifm-color-primary: #2c3e50;
+  --ifm-color-primary-dark: #34495e;
+  --ifm-color-primary-darker: #2c3e50;
+  --ifm-color-primary-light: #5d6d7e;
+
+  /* Typography - system fonts for clean, readable text */
+  --ifm-font-family-base: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Line height for comfortable long-form reading */
+  --ifm-leading: 1.7;
+  --ifm-leading-desktop: 1.7;
+
+  /* Code blocks - distinct visual treatment */
+  --ifm-code-font-size: 90%;
+  --docusaurus-highlight-code-border-radius: 4px;
+}
+
+/* Sidebar width - clean navigation */
+.docusaurus-sidebar {
+  --ifm-sidebar-width: 280px;
+}
+
+/* Ensure heading hierarchy is visually clear */
+h1, h2, h3, h4 {
+  font-weight: 600;
+  color: var(--ifm-color-primary);
+}
+
+/* Code blocks visually distinct from prose */
+code {
+  background-color: #f5f6f7;
+  border-radius: 3px;
+  padding: 0.2em 0.4em;
+}
+
+/* No custom gradients, animations, or visual effects */
