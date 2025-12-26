@@ -39,7 +39,7 @@ const config = {
       title: 'Physical AI & Robotics',
       logo: {
         alt: 'Physical AI Logo',
-        src: 'img/logo.svg',
+        src: 'img/chatbot-icon.svg',
       },
       items: [
         {
