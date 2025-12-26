@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chatbot UI Demo</title>
+  <link rel="stylesheet" href="../styles/chatbot.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="chatbot-navbar" role="banner" aria-label="Main navigation">
+    <img src="../components/chatbot-icon.svg" class="chatbot-icon" alt="Chatbot" aria-hidden="true">
+    <span>AI Assistant</span>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="chatbot-sidebar" role="navigation" aria-label="Sidebar navigation">
+    <nav class="chatbot-sidebar-nav">
+      <div class="chatbot-sidebar-nav-item active" role="button" tabindex="0" aria-current="page">Home</div>
+      <div class="chatbot-sidebar-nav-item" role="button" tabindex="0">Documentation</div>
+      <div class="chatbot-sidebar-nav-item" role="button" tabindex="0">Settings</div>
+      <div class="chatbot-sidebar-nav-item" role="button" tabindex="0">Help</div>
+    </nav>
+  </aside>
+
+  <!-- Main Chat Area -->
+  <main class="chatbot-chat-area" role="main" aria-label="Chat messages">
+    <!-- Empty State Example -->
+    <div class="chatbot-empty-state" role="status" aria-live="polite">
+      <img src="../components/chatbot-icon.svg" class="chatbot-empty-state-icon" alt="" aria-hidden="true">
+      <h2>Welcome to AI Assistant</h2>
+      <p>Start a conversation by typing a message below</p>
+      <div class="suggested-prompts">
+        <div class="chatbot-suggested-prompt" role="button" tabindex="0">How do I get started?</div>
+        <div class="chatbot-suggested-prompt" role="button" tabindex="0">Show me an example</div>
+        <div class="chatbot-suggested-prompt" role="button" tabindex="0">What can you do?</div>
+      </div>
+    </div>
+
+    <!-- Bot Message -->
+    <div class="chat-message bot" role="log" aria-label="Bot message">
+      <p>Hello! How can I help you today?</p>
+    </div>
+
+    <!-- User Message -->
+    <div class="chat-message user" role="log" aria-label="Your message" aria-live="polite">
+      <p>Can you show me a JavaScript example?</p>
+    </div>
+
+    <!-- Bot Message with Code Example -->
+    <div class="chat-message bot" role="log" aria-label="Bot message">
+      <p>Here's a code example:</p>
+      <pre><code>function greet(name) {
+  return `Hello, ${name}!`;
+}
+
+console.log(greet('World'));</code></pre>
+      <p>And remember:</p>
+      <blockquote>
+        <p>The best code is code that is read.</p>
+      </blockquote>
+    </div>
+
+    <!-- Bot Message with Table -->
+    <div class="chat-message bot" role="log" aria-label="Bot message">
+      <p>Here's a comparison table:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Option A</th>
+            <th>Option B</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Performance</td>
+            <td>Fast</td>
+            <td>Very Fast</td>
+          </tr>
+          <tr>
+            <td>Ease of Use</td>
+            <td>Easy</td>
+            <td>Moderate</td>
+          </tr>
+          <tr>
+            <td>Cost</td>
+            <td>$10/mo</td>
+            <td>$15/mo</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="chatbot-footer" role="contentinfo">
+    AI Assistant - Powered by Specify
+  </footer>
+</body>
+</html>

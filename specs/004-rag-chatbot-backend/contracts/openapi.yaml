@@ -1,0 +1,359 @@
+openapi: 3.1.0
+info:
+  title: RAG Chatbot Backend API
+  description: |
+    API for the RAG Chatbot that provides question-answering capabilities
+    over the Physical AI & Humanoid Robotics course documentation.
+
+    ## Core Features
+
+    - **Global Book Mode**: Query across all indexed modules and chapters
+    - **Selection Mode**: Answer questions about specific selected text
+    - **Content Ingestion**: Ingest Docusaurus documentation content
+    - **Health Monitoring**: Monitor backend and service health
+
+    ## Authentication
+
+    All endpoints require valid API keys configured via environment variables.
+    The backend will fail to start if required keys are missing.
+
+    ## Response Grounding
+
+    All chatbot responses are grounded exclusively in retrieved content.
+    Questions outside the indexed content scope will receive a fallback response.
+  version: 1.0.0
+  contact:
+    name: Course Development Team
+    email: course-dev@example.com
+
+servers:
+  - url: http://localhost:8000
+    description: Development server
+  - url: https://api.example.com
+    description: Production server
+
+tags:
+  - name: Health
+    description: Backend health and status endpoints
+  - name: Ingestion
+    description: Content ingestion operations
+  - name: Chat
+    description: Chat and question-answering endpoints
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Get backend health status
+      description: |
+        Returns the health status of the backend and all connected services.
+        Used for monitoring and load balancer health checks.
+      operationId: getHealth
+      responses:
+        "200":
+          description: Backend is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "503":
+          description: One or more services are unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /ingest:
+    post:
+      tags:
+        - Ingestion
+      summary: Ingest Docusaurus documentation
+      description: |
+        Parses and indexes all Docusaurus markdown files from the documentation
+        directory. Creates embeddings and stores metadata for retrieval.
+
+        This endpoint is idempotent - running it again will re-index all content.
+      operationId: ingestContent
+      responses:
+        "200":
+          description: Ingestion completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IngestionResponse"
+        "400":
+          description: Invalid request or no content found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Ingestion failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /chat:
+    post:
+      tags:
+        - Chat
+      summary: Query the full book (Global Mode)
+      description: |
+        Answers user questions using all indexed modules and chapters.
+        The response is grounded exclusively in retrieved content.
+
+        If no relevant content is found, returns a fallback message.
+      operationId: chatGlobal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: Chat response generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Chat generation failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /chat/selection:
+    post:
+      tags:
+        - Chat
+      summary: Query selected text (Selection Mode)
+      description: |
+        Answers user questions about specific selected text provided by the frontend.
+        Does NOT retrieve from the full book - uses only the provided selection.
+
+        Useful for asking clarifying questions about specific passages.
+      operationId: chatSelection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SelectionChatRequest"
+      responses:
+        "200":
+          description: Chat response generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Chat generation failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    # Request Schemas
+    ChatRequest:
+      type: object
+      required:
+        - query
+      properties:
+        query:
+          type: string
+          minLength: 3
+          maxLength: 2000
+          example: "What is the Robot Operating System?"
+          description: The user's question about the course content
+        max_chunks:
+          type: integer
+          minimum: 1
+          maximum: 10
+          default: 5
+          example: 5
+          description: Maximum number of context chunks to retrieve
+
+    SelectionChatRequest:
+      type: object
+      required:
+        - selection
+        - query
+      properties:
+        selection:
+          type: string
+          minLength: 10
+          maxLength: 8000
+          example: "ROS 2 is the second generation of Robot Operating System..."
+          description: The text selected by the user in the frontend
+        query:
+          type: string
+          minLength: 3
+          maxLength: 2000
+          example: "Explain this in simpler terms"
+          description: The user's question about the selected text
+
+    # Response Schemas
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, unhealthy, starting]
+          example: healthy
+          description: Overall backend status
+        services:
+          type: object
+          properties:
+            qdrant:
+              $ref: "#/components/schemas/ServiceHealth"
+            neon:
+              $ref: "#/components/schemas/ServiceHealth"
+            openai:
+              $ref: "#/components/schemas/ServiceHealth"
+          description: Status of individual services
+        version:
+          type: string
+          example: "1.0.0"
+          description: Backend version
+        uptime_seconds:
+          type: integer
+          example: 3600
+          description: Server uptime in seconds
+
+    ServiceHealth:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [connected, disconnected, error]
+          example: connected
+        latency_ms:
+          type: integer
+          example: 45
+          description: Last measured latency in milliseconds
+        error:
+          type: string
+          example: null
+          description: Error message if status is not connected
+
+    IngestionResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [completed, failed, partial]
+          example: completed
+        files_processed:
+          type: integer
+          example: 12
+          description: Number of markdown files processed
+        chunks_created:
+          type: integer
+          example: 48
+          description: Number of content chunks created
+        embeddings_created:
+          type: integer
+          example: 48
+          description: Number of embeddings generated
+        duration_seconds:
+          type: number
+          example: 45.5
+          description: Total ingestion time in seconds
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/IngestionError"
+          description: Errors encountered during ingestion
+
+    IngestionError:
+      type: object
+      properties:
+        file:
+          type: string
+          example: "docs/modules/module-01/chapter-03.md"
+        message:
+          type: string
+          example: "Failed to parse markdown"
+        line:
+          type: integer
+          example: 42
+
+    ChatResponse:
+      type: object
+      properties:
+        response:
+          type: string
+          example: "ROS 2 (Robot Operating System 2) is the second generation..."
+          description: The generated answer
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/Source"
+          description: Citations for the retrieved content
+        retrieved_chunks:
+          type: integer
+          example: 3
+          description: Number of chunks used for context
+
+    Source:
+      type: object
+      properties:
+        module:
+          type: string
+          example: "Module 1: Python AI Integration with ROS 2"
+          description: Module name containing the source
+        chapter:
+          type: string
+          example: "Introduction to ROS 2 and the Robotic Nervous System"
+          description: Chapter name containing the source
+        relevance_score:
+          type: number
+          minimum: 0
+          maximum: 1
+          example: 0.85
+          description: Cosine similarity score of the retrieval
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Service temporarily unavailable"
+          description: Human-readable error message
+        code:
+          type: string
+          example: "SERVICE_UNAVAILABLE"
+          description: Machine-readable error code
+        details:
+          type: object
+          description: Additional error details if available
+
+  # Reusable Schemas
+  ServiceHealth:
+    type: object
+    properties:
+      status:
+        type: string
+        enum: [connected, disconnected, error]
+      latency_ms:
+        type: integer
+      error:
+        type: string
