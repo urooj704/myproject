@@ -1,11 +1,15 @@
 import React from 'react';
-import Chatbot from '@site/src/components/Chatbot';
+
+// Lazy load Chatbot to prevent blocking page render
+const Chatbot = React.lazy(() => import('@site/src/components/Chatbot'));
 
 export default function Root({ children }) {
   return (
     <>
       {children}
-      <Chatbot />
+      <React.Suspense fallback={null}>
+        <Chatbot />
+      </React.Suspense>
     </>
   );
 }

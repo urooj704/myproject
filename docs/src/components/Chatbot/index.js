@@ -2,8 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import clsx from 'clsx';
 import styles from './styles.module.css';
 
-// API configuration
-const API_BASE_URL = process.env.API_BASE_URL || 'http://localhost:8000/api/v1';
+// API configuration - hardcoded for browser compatibility
+const API_BASE_URL = 'http://localhost:8000/api/v1';
 
 const initialMessages = [
   {

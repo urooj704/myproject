@@ -63,7 +63,7 @@ class Settings(BaseSettings):
     )
 
     # LLM Configuration
-    llm_model: str = Field(default="command", description="LLM chat model (gpt-4o or command)")
+    llm_model: str = Field(default="command-r-plus-08-2024", description="LLM chat model (gpt-4o or command-r-plus-08-2024)")
 
     # Qdrant Cloud Configuration
     qdrant_url: str = Field(..., description="Qdrant Cloud URL")
@@ -87,7 +87,7 @@ class Settings(BaseSettings):
         default=1024, description="Embedding dimensions (1024 for Cohere v3)"
     )
     relevance_threshold: float = Field(
-        default=0.7, description="Minimum relevance score for retrieval"
+        default=0.3, description="Minimum relevance score for retrieval"
     )
     max_chunks: int = Field(default=5, description="Maximum chunks to retrieve")
 

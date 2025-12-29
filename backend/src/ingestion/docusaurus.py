@@ -198,5 +198,15 @@ def get_docs_path() -> Path:
     if docs_env:
         return Path(docs_env)
 
-    # Default to project root/docs
-    return Path("docs")
+    # Default - look for docs/modules relative to project root
+    # Project structure: book/backend and book/docs/modules
+    backend_path = Path(__file__).resolve().parent.parent.parent  # backend/
+    project_root = backend_path.parent  # book/
+
+    # The docs content is in docs/modules (where module-* directories are)
+    docs_path = project_root / "docs" / "modules"
+    if docs_path.exists():
+        return docs_path
+
+    # Fallback to docs
+    return project_root / "docs"

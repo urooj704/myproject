@@ -29,11 +29,11 @@ class LLMService:
         if self.provider == LLMProvider.OPENAI:
             api_key = settings.openai_api_key or settings.openai_api_key
             self.client = AsyncOpenAI(api_key=api_key)
-            logger.info("LLM service initialized with OpenAI", model=self.model)
+            logger.info(f"LLM service initialized with OpenAI, model: {self.model}")
         else:
             # Cohere Command uses the same API key as embeddings
             self.client = cohere.AsyncClient(api_key=settings.cohere_api_key)
-            logger.info("LLM service initialized with Cohere", model=self.model)
+            logger.info(f"LLM service initialized with Cohere, model: {self.model}")
 
     def _build_system_prompt(self, mode: str = "global") -> str:
         """Build the system prompt for the given mode.

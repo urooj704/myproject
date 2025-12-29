@@ -2,6 +2,7 @@
 
 Provides async database access for metadata storage.
 """
+import json
 import logging
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator, Optional
@@ -176,7 +177,7 @@ class PostgresDatabase:
                 job.files_processed,
                 job.chunks_created,
                 job.embeddings_created,
-                job.errors,
+                json.dumps(job.errors) if isinstance(job.errors, list) else job.errors,
                 job.started_at,
                 job.completed_at,
             )
@@ -196,7 +197,7 @@ class PostgresDatabase:
                 job.files_processed,
                 job.chunks_created,
                 job.embeddings_created,
-                job.errors,
+                json.dumps(job.errors) if isinstance(job.errors, list) else job.errors,
                 job.completed_at,
             )
 
@@ -214,7 +215,7 @@ class PostgresDatabase:
                 session.response,
                 session.mode.value,
                 session.retrieved_chunks,
-                session.sources,
+                json.dumps(session.sources) if isinstance(session.sources, list) else session.sources,
                 session.latency_ms,
                 session.created_at,
             )

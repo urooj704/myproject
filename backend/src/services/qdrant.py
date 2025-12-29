@@ -127,15 +127,16 @@ class QdrantService:
         """
         with track_service_latency("qdrant-search"):
             try:
-                results = await self.client.search(
+                # Use query_points for newer qdrant-client versions
+                results = await self.client.query_points(
                     collection_name=self.collection_name,
-                    query_vector=query_embedding,
+                    query=query_embedding,
                     limit=limit,
                     score_threshold=threshold,
                 )
 
                 matches = []
-                for hit in results:
+                for hit in results.points:
                     matches.append({
                         "id": hit.id,
                         "score": hit.score,

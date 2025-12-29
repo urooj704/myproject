@@ -7,6 +7,7 @@ const config = {
   tagline: 'A spec-driven course on AI-powered robotics',
   favicon: 'img/favicon.ico',
   url: 'https://github.com',
+
   baseUrl: '/',
   organizationName: 'your-org',
   projectName: 'book',
